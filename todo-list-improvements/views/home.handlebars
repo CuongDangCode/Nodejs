@@ -1,0 +1,20 @@
+<div class="hero-section">
+    <h1 class="hero-title">{{heading}}</h1>
+    <p class="hero-subtitle">{{welcomeMessage}}</p>
+</div>
+
+<section class="articles-section">
+    <div class="articles-grid">
+        {{#each articles}}
+            {{> article-card this}}
+        {{/each}}
+    </div>
+    
+    {{#unless articles}}
+        <div class="no-articles">
+            <i class="fas fa-newspaper fa-3x"></i>
+            <h3>No articles available</h3>
+            <p>Check back later for the latest news updates.</p>
+        </div>
+    {{/unless}}
+</section>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký sự kiện</title>
+    <%- include('partials/style.ejs') %>
+</head>
+<body>
+    <div class="header">Hệ thống sự kiện - Đăng ký sự kiện</div>
+    <%- include('partials/studentNav') %>
+    <div class="container">
+        <h2 style="text-align:center; margin-bottom: 24px;">Danh sách sự kiện</h2>
+        <% if (typeof message !== 'undefined') { %>
+            <div class="alert"><%= message %></div>
+        <% } %>
+        <% if (events.length === 0) { %>
+            <div class="alert">Không có sự kiện nào.</div>
+        <% } else { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tên</th>
+                    <th>Mô tả</th>
+                    <th>Ngày</th>
+                    <th>Ngày kết thúc</th>
+                    <th>Địa điểm</th>
+                    <th>Đã đăng ký/Tối đa</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% events.forEach(event => { %>
+                <tr>
+                    <td><a href="/event/<%= event._id %>"><%= event.name %></a></td>
+                    <td><%= event.description %></td>
+                    <td><%= event.date ? event.date.toLocaleString() : '' %></td>
+                    <td><%= event.endDate ? new Date(event.endDate).toLocaleString() : '' %></td>
+                    <td><%= event.location %></td>
+                    <td><%= event.registered %> / <%= event.maxCapacity %></td>
+                    <td>
+                        <% if (event.registered < event.maxCapacity) { %>
+                        <form method="POST" action="/register-event">
+                            <input type="hidden" name="eventId" value="<%= event._id %>">
+                            <button type="submit" class="btn">Đăng ký</button>
+                        </form>
+                        <% } else { %>
+                        <span style="color:#e74c3c;font-weight:600;">Đã đầy</span>
+                        <% } %>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        <% } %>
+    </div>
+</body>
+</html> 

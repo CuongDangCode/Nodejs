@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Quiz: <%= quiz.title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 15px 20px;
+        }
+        .question-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: white;
+        }
+        .option-item {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-item:hover {
+            background-color: #f8f9fa;
+        }
+        .option-item.selected {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .progress {
+            height: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><%= quiz.title %></h2>
+            <div class="d-flex align-items-center">
+                <div class="timer me-3" id="timer">Time: 00:00</div>
+                <a href="/quizzes" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Quizzes
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <!-- Progress Bar -->
+                <div class="progress mb-4">
+                    <div class="progress-bar" role="progressbar" id="progressBar" style="width: 0%"></div>
+                </div>
+
+                <!-- Quiz Content -->
+                <div id="quizContent">
+                    <!-- Questions will be loaded here -->
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="d-flex justify-content-between mt-4">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" disabled>
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = <%- JSON.stringify(quiz) %>;
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.questions.length).fill(null);
+        let timeLeft = 600; // 10 minutes in seconds
+        let timerInterval;
+
+        // Initialize quiz
+        function initQuiz() {
+            displayQuestion();
+            startTimer();
+            updateProgressBar();
+        }
+
+        // Display current question
+        function displayQuestion() {
+            const question = quizData.questions[currentQuestionIndex];
+            const container = document.getElementById('quizContent');
+            
+            container.innerHTML = `
+                <div class="question-card">
+                    <h4 class="mb-4">Question ${currentQuestionIndex + 1} of ${quizData.questions.length}</h4>
+                    <p class="mb-4">${question.text}</p>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option-item ${userAnswers[currentQuestionIndex] === index ? 'selected' : ''}"
+                                 onclick="selectOption(${index})">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').textContent = 
+                currentQuestionIndex === quizData.questions.length - 1 ? 'Submit Quiz' : 'Next';
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestionIndex] = optionIndex;
+            displayQuestion(); // Refresh to show selection
+        }
+
+        // Navigate to previous question
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+                updateProgressBar();
+            }
+        }
+
+        // Navigate to next question or submit quiz
+        function nextQuestion() {
+            if (currentQuestionIndex < quizData.questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+                updateProgressBar();
+            } else {
+                submitQuiz();
+            }
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / quizData.questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        // Start timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent = 
+                    `Time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        // Submit quiz
+        async function submitQuiz() {
+            clearInterval(timerInterval);
+            
+            try {
+                const response = await fetch(`/api/quizzes/${quizData._id}/submit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        answers: userAnswers
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to submit quiz');
+                }
+
+                const result = await response.json();
+                showResults(result);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to submit quiz. Please try again.');
+            }
+        }
+
+        // Show quiz results
+        function showResults(result) {
+            const container = document.getElementById('quizContent');
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Quiz Results</h4>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="mb-4">Score: ${result.score}/${quizData.questions.length}</h5>
+                        <div class="questions-review">
+                            ${quizData.questions.map((question, index) => `
+                                <div class="question-card">
+                                    <p class="mb-3">${question.text}</p>
+                                    <div class="options">
+                                        ${question.options.map((option, optionIndex) => `
+                                            <div class="option-item ${optionIndex === question.correctAnswerIndex ? 'bg-success text-white' : 
+                                                                      userAnswers[index] === optionIndex ? 'bg-danger text-white' : ''}">
+                                                ${option}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="text-center mt-4">
+                            <a href="/quizzes" class="btn btn-primary">Back to Quizzes</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize quiz when page loads
+        initQuiz();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

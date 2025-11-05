@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Quizzes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin-top: 30px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background-color: #4a90e2;
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 15px;
+        }
+        .btn-primary {
+            background-color: #4a90e2;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            background-color: #357abd;
+        }
+        .back-button {
+            margin-bottom: 20px;
+        }
+        .quiz-stats {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="btn btn-outline-primary back-button">← Back to Home</a>
+        
+        <div class="row mb-4">
+            <div class="col">
+                <h1 class="text-center">All Quizzes</h1>
+            </div>
+            <div class="col-auto">
+                <a href="/quizzes/new" class="btn btn-primary">Create New Quiz</a>
+            </div>
+        </div>
+
+        <div class="row" id="quizzes-container">
+            <!-- Quizzes will be loaded here dynamically -->
+        </div>
+    </div>
+
+    <script>
+        // Function to fetch and display quizzes
+        async function loadQuizzes() {
+            try {
+                const response = await fetch('/api/quizzes');
+                const quizzes = await response.json();
+                
+                const container = document.getElementById('quizzes-container');
+                container.innerHTML = quizzes.map(quiz => `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">${quiz.title}</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text">${quiz.description || 'No description available'}</p>
+                                <div class="quiz-stats mb-3">
+                                    <span class="me-3">Questions: ${quiz.questions ? quiz.questions.length : 0}</span>
+                                    <span>Difficulty: ${quiz.difficulty || 'Not specified'}</span>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="/quizzes/${quiz._id}/start" class="btn btn-primary">
+                                        <i class="bi bi-play-fill"></i> Start Quiz
+                                    </a>
+                                    <a href="/quizzes/${quiz._id}/questions" class="btn btn-info">
+                                        <i class="bi bi-list-check"></i> Manage Questions
+                                    </a>
+                                    <a href="/quizzes/${quiz._id}/edit" class="btn btn-warning">
+                                        <i class="bi bi-pencil"></i> Edit Quiz
+                                    </a>
+                                    <button class="btn btn-danger" onclick="deleteQuiz('${quiz._id}')">
+                                        <i class="bi bi-trash"></i> Delete Quiz
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading quizzes:', error);
+                document.getElementById('quizzes-container').innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-danger" role="alert">
+                            Error loading quizzes. Please try again later.
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Function to start a quiz
+        async function startQuiz(quizId) {
+            try {
+                const response = await fetch(`/quizzes/${quizId}/start`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    alert(data.error || 'Error starting quiz');
+                    return;
+                }
+                
+                // If successful, redirect to the quiz page
+                window.location.href = `/quizzes/${quizId}/start`;
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error starting quiz');
+            }
+        }
+
+        // Function to delete a quiz
+        async function deleteQuiz(quizId) {
+            try {
+                const response = await fetch(`/api/quizzes/${quizId}`);
+                const quiz = await response.json();
+
+                if (quiz.questions && quiz.questions.length > 0) {
+                    const confirmed = confirm(`This quiz contains ${quiz.questions.length} questions. Are you sure you want to delete it?`);
+                    if (!confirmed) {
+                        return;
+                    }
+                }
+
+                const deleteResponse = await fetch(`/api/quizzes/${quizId}`, {
+                    method: 'DELETE'
+                });
+
+                if (deleteResponse.ok) {
+                    loadQuizzes(); // Reload the quizzes list
+                } else {
+                    const data = await deleteResponse.json();
+                    alert(data.message || 'Error deleting quiz');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error deleting quiz');
+            }
+        }
+
+        // Load quizzes when the page loads
+        document.addEventListener('DOMContentLoaded', loadQuizzes);
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

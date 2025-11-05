@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hủy đăng ký</title>
+    <%- include('partials/style.ejs') %>
+</head>
+<body>
+    <div class="header">Hệ thống sự kiện - Hủy đăng ký</div>
+    <div class="container" style="max-width:500px;">
+        <h2 style="text-align:center; margin-bottom: 24px;">Hủy đăng ký</h2>
+        <form method="POST" action="/api/registrations/<%= registrationId %>?_method=DELETE">
+            <p>Bạn có chắc chắn muốn hủy đăng ký sự kiện: <strong><%= eventName %></strong>?</p>
+            <button type="submit" class="btn" style="background:#e74c3c;">Đồng ý hủy</button>
+            <a href="/" class="btn">Quay lại</a>
+        </form>
+    </div>
+</body>
+</html> 

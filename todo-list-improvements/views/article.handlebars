@@ -1,0 +1,31 @@
+<article class="article-detail">
+    <header class="article-header">
+        <h1 class="article-title">{{article.title}}</h1>
+        <div class="article-meta">
+            <span class="article-author">
+                <i class="fas fa-user"></i> By {{article.author}}
+            </span>
+            <span class="article-date">
+                <i class="fas fa-calendar"></i> {{formatDate article.publishedDate}}
+            </span>
+        </div>
+    </header>
+    
+    <div class="article-content">
+        <p class="article-text">{{article.content}}</p>
+    </div>
+    
+    <footer class="article-footer">
+        <div class="article-actions">
+            <a href="/" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+            <div class="share-buttons">
+                <span>Share:</span>
+                <a href="#" class="share-btn facebook"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="share-btn twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="share-btn linkedin"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+</article>

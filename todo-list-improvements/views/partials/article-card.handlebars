@@ -1,0 +1,21 @@
+<div class="article-card">
+    <div class="article-card-content">
+        <h2 class="article-card-title">
+            <a href="/articles/{{id}}">{{title}}</a>
+        </h2>
+        <p class="article-card-summary">{{truncate summary 120}}</p>
+        <div class="article-card-meta">
+            <span class="article-author">
+                <i class="fas fa-user"></i> {{author}}
+            </span>
+            <span class="article-date">
+                <i class="fas fa-calendar"></i> {{formatDate publishedDate}}
+            </span>
+        </div>
+        <div class="article-card-actions">
+            <a href="/articles/{{id}}" class="btn btn-primary btn-sm">
+                Read More <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>

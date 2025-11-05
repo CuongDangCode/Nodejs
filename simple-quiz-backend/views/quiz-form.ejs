@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= quiz ? 'Edit Quiz' : 'Create Quiz' %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 800px;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card-header {
+            background-color: #4a90e2;
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+        }
+        .btn-primary {
+            background-color: #4a90e2;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            background-color: #357abd;
+        }
+        .back-button {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/quizzes" class="btn btn-outline-primary back-button">← Back to Quizzes</a>
+        
+        <div class="card">
+            <div class="card-header text-center">
+                <h1 class="mb-0"><%= quiz ? 'Edit Quiz' : 'Create New Quiz' %></h1>
+            </div>
+            <div class="card-body p-4">
+                <form id="quizForm" onsubmit="handleSubmit(event)">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Quiz Title</label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               value="<%= quiz ? quiz.title : '' %>" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" 
+                                  rows="3" required><%= quiz ? quiz.description : '' %></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="difficulty" class="form-label">Difficulty Level</label>
+                        <select class="form-select" id="difficulty" name="difficulty" required>
+                            <option value="">Select difficulty</option>
+                            <option value="easy" <%= quiz && quiz.difficulty === 'easy' ? 'selected' : '' %>>Easy</option>
+                            <option value="medium" <%= quiz && quiz.difficulty === 'medium' ? 'selected' : '' %>>Medium</option>
+                            <option value="hard" <%= quiz && quiz.difficulty === 'hard' ? 'selected' : '' %>>Hard</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="">Select category</option>
+                            <option value="general" <%= quiz && quiz.category === 'general' ? 'selected' : '' %>>General Knowledge</option>
+                            <option value="science" <%= quiz && quiz.category === 'science' ? 'selected' : '' %>>Science</option>
+                            <option value="history" <%= quiz && quiz.category === 'history' ? 'selected' : '' %>>History</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <%= quiz ? 'Update Quiz' : 'Create Quiz' %>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                difficulty: document.getElementById('difficulty').value,
+                category: document.getElementById('category').value
+            };
+
+            try {
+                const url = '<%= quiz ? `/api/quizzes/${quiz._id}` : "/api/quizzes" %>';
+                const method = '<%= quiz ? "PUT" : "POST" %>';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    window.location.href = '/quizzes';
+                } else {
+                    const error = await response.json();
+                    alert(error.message || 'An error occurred');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while saving the quiz');
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sự kiện của tôi</title>
+    <%- include('partials/style.ejs') %>
+</head>
+<body>
+    <div class="header">Hệ thống sự kiện - Sự kiện của tôi</div>
+    <%- include('partials/studentNav') %>
+    <div class="container">
+        <h2 style="text-align:center; margin-bottom: 24px;">Sự kiện đã đăng ký</h2>
+        <% if (typeof message !== 'undefined') { %>
+            <div class="alert"><%= message %></div>
+        <% } %>
+        <% if (registrations.length === 0) { %>
+            <div class="alert">Bạn chưa đăng ký sự kiện nào.</div>
+        <% } else { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sự kiện</th>
+                    <th>Ngày</th>
+                    <th>Địa điểm</th>
+                    <th>Ngày đăng ký</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% registrations.forEach(reg => { %>
+                <tr>
+                    <td>
+                      <% if (reg.eventId) { %>
+                        <a href="/event/<%= reg.eventId._id %>"><%= reg.eventId.name %></a>
+                      <% } else { %>
+                        N/A
+                      <% } %>
+                    </td>
+                    <td>
+                      <% if (reg.eventId && reg.eventId.date) { %>
+                        <%= new Date(reg.eventId.date).toLocaleString() %>
+                      <% } else { %>
+                        N/A
+                      <% } %>
+                    </td>
+                    <td>
+                      <% if (reg.eventId && reg.eventId.location) { %>
+                        <%= reg.eventId.location %>
+                      <% } else { %>
+                        N/A
+                      <% } %>
+                    </td>
+                    <td><%= new Date(reg.registrationDate).toLocaleString() %></td>
+                    <td>
+                        <form method="POST" action="/cancel-registration/<%= reg._id %>?_method=DELETE">
+                            <button type="submit" class="btn" style="background:#e74c3c;">Hủy</button>
+                        </form>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        <% } %>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tìm kiếm đăng ký</title>
+    <%- include('partials/style.ejs') %>
+</head>
+<body>
+    <div class="header">Hệ thống sự kiện - Quản trị viên</div>
+    <%- include('partials/adminNav') %>
+    <div class="container">
+        <h2 style="text-align:center; margin-bottom: 24px;">Tìm kiếm đăng ký theo ngày</h2>
+        <form method="GET" action="/admin/search-registrations">
+            <div style="display:flex; gap:16px;">
+                <div style="flex:1;">
+                    <label for="start">Từ ngày</label>
+                    <input type="date" id="start" name="start" required>
+                </div>
+                <div style="flex:1;">
+                    <label for="end">Đến ngày</label>
+                    <input type="date" id="end" name="end" required>
+                </div>
+            </div>
+            <button type="submit" class="btn" style="margin-top:16px;">Tìm kiếm</button>
+        </form>
+        <% if (registrations && registrations.length > 0) { %>
+        <table style="margin-top:24px;">
+            <thead>
+                <tr>
+                    <th>Mã đăng ký</th>
+                    <th>Mã sinh viên</th>
+                    <th>Sự kiện</th>
+                    <th>Ngày đăng ký</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% registrations.forEach(reg => { %>
+                <tr>
+                    <td><%= reg._id %></td>
+                    <td><%= reg.studentId.username || reg.studentId %></td>
+                    <td><%= reg.eventId.name || reg.eventId %></td>
+                    <td><%= new Date(reg.registrationDate).toLocaleString() %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        <% } else if (typeof registrations !== 'undefined') { %>
+            <div class="alert" style="margin-top:24px;">Không tìm thấy đăng ký nào trong khoảng thời gian này.</div>
+        <% } %>
+    </div>
+</body>
+</html> 
